@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReclaiMove — Clinical Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════
+   RESET & TOKENS
+══════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; height: 100%; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #0d1b2e;
+  color: #c8d8ec;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+:root {
+  --bg:    #0d1b2e;
+  --bg2:   #111f35;
+  --bg3:   #172540;
+  --panel: #0f1e33;
+  --line:  rgba(255,255,255,0.07);
+  --line2: rgba(255,255,255,0.04);
+  --blue:  #3d8ef0;
+  --blue2: #5aa3f5;
+  --blue3: #7dbcff;
+  --cyan:  #22d4c4;
+  --green: #1fc97a;
+  --red:   #f05050;
+  --amber: #f09040;
+  --text:  #c8d8ec;
+  --text2: #7a9abf;
+  --text3: #435a79;
+  --white: #ffffff;
+  --mono:  'DM Mono', monospace;
+}
+
+/* Outfit on all headings + brand */
+h1, h2, h3, h4,
+.auth-title, .auth-brand-name, .nav-name, .form-title,
+.info-hero h1, .stat-num, .panel-title, .enc-title,
+.info-section-title, .mission-box h2, .team-name, .contact-card h3 {
+  font-family: 'Outfit', sans-serif;
+}
+
+/* ══════════════════════════════════
+   PAGE ROUTER
+══════════════════════════════════ */
+.page { display: none !important; }
+.page.active { display: flex !important; flex-direction: column; min-height: 100vh; }
+#auth-page.active { display:none !important; }
+
+/* ══════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a4060; border-radius: 2px; }
+
+/* ══════════════════════════════════
+   AUTH PAGE
+══════════════════════════════════ */
+#auth-page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.auth-left {
+  width: 520px;
+  flex-shrink: 0;
+  background: linear-gradient(160deg, #0f1e33 0%, #0d1b2e 100%);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 3rem 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.auth-left::before {
+  content: '';
+  position: absolute;
+  top: -120px; left: -120px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(61,142,240,0.08) 0%, transparent 65%);
+  pointer-events: none;
+}
+.auth-left::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; right: -80px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(34,212,196,0.06) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4rem;
+  position: relative; z-index: 1;
+}
+.auth-logo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  width: 28px; height: 28px;
+}
+.auth-logo span {
+  border-radius: 3px;
+  animation: tile-pulse 3s ease-in-out infinite;
+}
+.auth-logo span:nth-child(1) { background: var(--blue3); }
+.auth-logo span:nth-child(2) { background: var(--blue2); animation-delay: .5s; }
+.auth-logo span:nth-child(3) { background: var(--blue2); animation-delay: 1s; }
+.auth-logo span:nth-child(4) { background: var(--blue3); animation-delay: 1.5s; }
+@keyframes tile-pulse { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+.auth-brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+
+.auth-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; }
+.auth-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 1.25rem;
+}
+.auth-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.25rem;
+}
+.auth-title em { color: var(--blue3); font-style: normal; }
+.auth-body {
+  font-size: 0.88rem;
+  color: var(--text2);
+  line-height: 1.75;
+  max-width: 340px;
+  margin-bottom: 3rem;
+}
+
+.auth-features { display: flex; flex-direction: column; gap: 14px; }
+.auth-feat {
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.auth-feat-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  color: var(--blue3);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.auth-feat-text { font-size: 0.78rem; color: var(--text2); line-height: 1.5; }
+.auth-feat-text strong { color: var(--text); font-weight: 600; display: block; margin-bottom: 1px; }
+
+/* Tile demo mini-grid */
+.tile-demo {
+  margin-top: 3rem;
+  position: relative; z-index: 1;
+}
+.tile-demo-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.tile-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.tile-sq {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.tile-sq.lit {
+  background: var(--blue);
+  border-color: var(--blue);
+  box-shadow: 0 0 12px rgba(61,142,240,0.5);
+}
+.tile-sq.hit {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 10px rgba(31,201,122,0.5);
+}
+
+.auth-footer { font-size: 0.65rem; color: var(--text3); margin-top: 2rem; position: relative; z-index: 1; }
+
+/* RIGHT PANEL */
+.auth-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--bg);
+}
+
+.auth-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 2.5rem 2.25rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 60px rgba(0,0,0,0.4);
+}
+
+.tabs {
+  display: flex;
+  gap: 0;
+  background: var(--bg3);
+  border-radius: 7px;
+  padding: 3px;
+  margin-bottom: 2rem;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tab.active { background: var(--bg2); color: var(--white); }
+
+.form-title { font-size: 1.2rem; font-weight: 700; color: var(--white); margin-bottom: 0.25rem; letter-spacing: -0.02em; }
+.form-sub { font-size: 0.75rem; color: var(--text2); margin-bottom: 1.75rem; }
+
+.form-panel { display: none; }
+.form-panel.active { display: block; }
+
+.field { margin-bottom: 13px; }
+.field label { display: block; font-size: 0.68rem; font-weight: 600; color: var(--text2); margin-bottom: 5px; letter-spacing: 0.02em; text-transform: uppercase; }
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.88rem;
+  color: var(--white);
+  background: var(--bg3);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(61,142,240,0.12); }
+.field input.error { border-color: var(--red); }
+.field input::placeholder { color: var(--text3); }
+
+.name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.forgot { display: flex; justify-content: flex-end; margin-top: -4px; margin-bottom: 13px; }
+.forgot a { font-size: 0.7rem; color: var(--blue2); text-decoration: none; }
+.forgot a:hover { text-decoration: underline; }
+
+.submit-btn {
+  width: 100%;
+  padding: 11px;
+  background: var(--blue);
+  color: var(--white);
+  border: none;
+  border-radius: 7px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s, transform 0.1s;
+  margin-top: 5px;
+  letter-spacing: 0.01em;
+  position: relative;
+}
+.submit-btn:hover { background: var(--blue2); }
+.submit-btn:active { transform: scale(0.98); }
+.submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.spinner {
+  display: none;
+  width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  position: absolute; right: 13px; top: 50%;
+  transform: translateY(-50%);
+}
+@keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+.divider { display: flex; align-items: center; gap: 10px; margin: 1.25rem 0; color: var(--text3); font-size: 0.7rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+.terms { font-size: 0.68rem; color: var(--text3); text-align: center; margin-top: 12px; line-height: 1.6; }
+.terms a { color: var(--blue2); text-decoration: none; }
+.terms a:hover { text-decoration: underline; }
+
+.banner { border-radius: 6px; padding: 9px 12px; font-size: 0.76rem; font-weight: 500; margin-bottom: 12px; display: none; align-items: center; gap: 8px; }
+.banner.show { display: flex; }
+.banner.error { background: rgba(240,80,80,0.1); color: #f08888; border: 1px solid rgba(240,80,80,0.2); }
+.banner.success { background: rgba(31,201,122,0.1); color: #4fd89a; border: 1px solid rgba(31,201,122,0.2); }
+
+.success-screen { display: none; flex-direction: column; align-items: center; text-align: center; padding: 1rem 0; }
+.success-screen.show { display: flex; }
+.success-icon { width: 54px; height: 54px; background: rgba(31,201,122,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem; border: 1px solid rgba(31,201,122,0.25); }
+.success-title { font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 0.35rem; }
+.success-sub { font-size: 0.78rem; color: var(--text2); line-height: 1.6; margin-bottom: 1.5rem; }
+.go-btn { padding: 10px 26px; background: var(--blue); color: var(--white); border: none; border-radius: 7px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: background 0.14s; }
+.go-btn:hover { background: var(--blue2); }
+
+.pw-strength { margin-top: 5px; display: none; }
+.pw-strength.visible { display: block; }
+.strength-bar { height: 3px; border-radius: 2px; background: var(--bg3); margin-bottom: 3px; overflow: hidden; }
+.strength-fill { height: 100%; border-radius: 2px; transition: width 0.3s, background 0.3s; width: 0%; }
+.strength-label { font-size: 0.62rem; color: var(--text3); }
+
+/* ══════════════════════════════════
+   DASHBOARD
+══════════════════════════════════ */
+#dashboard-page { display:flex !important;
+  background: var(--bg);
+}
+
+/* NAV */
+nav {
+  background: var(--bg2);
+  height: 54px;
+  padding: 0 1.75rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; }
+.nav-logo-icon { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 22px; height: 22px; }
+.nav-logo-icon span { border-radius: 3px; animation: tile-pulse 2.8s ease-in-out infinite; }
+.nav-logo-icon span:nth-child(1) { background: var(--blue3); }
+.nav-logo-icon span:nth-child(2) { background: var(--blue2); animation-delay:.4s; }
+.nav-logo-icon span:nth-child(3) { background: var(--blue2); animation-delay:.8s; }
+.nav-logo-icon span:nth-child(4) { background: var(--blue3); animation-delay:1.2s; }
+.nav-name { font-size: 1rem; font-weight: 700; color: var(--white); }
+
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+.conn-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  color: var(--text2);
+}
+.conn-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; transition: background 0.3s; }
+.conn-dot.live { background: var(--green); animation: dot-glow 2s ease-in-out infinite; }
+.conn-dot.dead { background: var(--text3); }
+@keyframes dot-glow { 0%,100%{ box-shadow:0 0 0 0 rgba(31,201,122,0.5); } 50%{ box-shadow:0 0 0 4px rgba(31,201,122,0); } }
+
+.nav-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 4px 13px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72rem;
+  color: var(--text2);
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+
+.nav-clock { font-family: var(--mono); font-size: 0.72rem; color: var(--text3); letter-spacing: 0.04em; }
+.nav-user { display: none; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text2); background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; }
+
+/* SHELL */
+.shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+/* SIDEBAR */
+aside {
+  background: var(--bg2);
+  border-right: 1px solid var(--line);
+  padding: 1.5rem 1.125rem;
+  display: flex; flex-direction: column; gap: 2rem;
+  overflow-y: auto;
+}
+
+.s-section-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 0.7rem;
+}
+
+/* Device cards */
+.device {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 10px 9px 13px;
+  margin-bottom: 5px;
+  position: relative; overflow: hidden;
+  transition: background 0.15s;
+}
+.device:hover { background: rgba(255,255,255,0.05); }
+.device-stripe { position: absolute; left:0; top:0; bottom:0; width:3px; transition: background 0.3s; }
+.device-stripe.online { background: var(--green); }
+.device-stripe.offline { background: rgba(255,255,255,0.1); }
+.device-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:2px; }
+.device-name { font-size:0.82rem; font-weight:600; color:var(--white); }
+.chip { font-size:0.56rem; font-weight:700; padding:2px 7px; border-radius:99px; text-transform:uppercase; letter-spacing:0.05em; transition: all 0.3s; }
+.chip.online  { background:rgba(31,201,122,.18); color:#4fd89a; }
+.chip.offline { background:rgba(255,255,255,.05); color:var(--text3); }
+.device-addr { font-family:var(--mono); font-size:0.6rem; color:var(--text3); }
+
+/* Config block */
+.cfg-block {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px;
+}
+.seg { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; background:rgba(0,0,0,0.3); border-radius:5px; margin-bottom:12px; }
+.seg-btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:0.77rem; font-weight:500; padding:7px 0; border:none; border-radius:3px; background:transparent; color:var(--text3); cursor:pointer; transition:all 0.14s; }
+.seg-btn.on { background:var(--bg3); color:var(--white); }
+.cfg-label { font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); margin-bottom:6px; }
+.diff-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin-bottom:12px; }
+.diff-btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:0.72rem; font-weight:500; padding:7px 0; text-align:center; line-height:1.4; border:1px solid var(--line); border-radius:5px; background:transparent; color:var(--text3); cursor:pointer; transition:all 0.14s; }
+.diff-btn small { display:block; font-size:0.58rem; opacity:.65; }
+.diff-btn.on { border-color:var(--blue); color:var(--blue3); background:rgba(61,142,240,0.1); }
+.rng-row { margin-bottom:12px; }
+.rng-label { display:flex; justify-content:space-between; font-size:0.7rem; font-weight:500; color:var(--text2); margin-bottom:6px; }
+.rng-label strong { color:var(--white); }
+input[type=range] { -webkit-appearance:none; width:100%; height:3px; border-radius:2px; background:rgba(255,255,255,0.1); outline:none; cursor:pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--blue2); cursor:pointer; border:2px solid var(--bg2); }
+
+.start-btn {
+  width:100%; padding:10px;
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:0.88rem; font-weight:700;
+  border:none; border-radius:6px;
+  background:var(--blue); color:var(--white);
+  cursor:pointer; transition:background 0.14s, transform 0.1s;
+  letter-spacing:0.01em;
+}
+.start-btn:hover { background:var(--blue2); }
+.start-btn:active { transform:scale(0.98); }
+.start-btn:disabled { opacity:0.35; cursor:not-allowed; transform:none; }
+.start-btn.live { background:var(--red); }
+.start-btn.live:hover { background:#f07070; }
+
+/* Bridge status block */
+.bridge-block {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 11px 12px;
+}
+.bridge-block code {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  background: rgba(255,255,255,0.07);
+  color: var(--blue3);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.bridge-info { font-size: 0.69rem; color: var(--text3); line-height: 1.7; margin-bottom: 9px; }
+.bridge-status-row { display:flex; align-items:center; gap:6px; margin-bottom:5px; }
+.bridge-port { font-size:0.6rem; font-family:var(--mono); color:var(--text3); }
+.bridge-status-text { font-size:0.68rem; }
+
+/* ── CONTENT AREA ── */
+.content { display:flex; flex-direction:column; min-width:0; overflow-y:auto; }
+
+/* Stats bar */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.stat { padding:1.25rem 1.5rem; border-right:1px solid var(--line); }
+.stat:last-child { border-right:none; }
+.stat-label { font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); margin-bottom:6px; }
+.stat-num { font-size:2.2rem; font-weight:700; line-height:1; letter-spacing:-0.03em; color:var(--white); font-variant-numeric:tabular-nums; }
+.stat-num.blue  { color:var(--blue2); }
+.stat-num.blue2 { color:var(--blue3); }
+.stat-num.red   { color:var(--red); }
+.stat-unit { font-size:0.65rem; color:var(--text3); margin-top:4px; }
+
+/* Round progress bar */
+#live-progress-wrap {
+  display: none;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding: 0.65rem 1.5rem;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.lp-label { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text3); flex-shrink:0; min-width:80px; }
+.lp-track { flex:1; height:4px; background:var(--line); border-radius:2px; overflow:hidden; }
+.lp-fill { height:100%; background:var(--blue); border-radius:2px; width:0%; transition:width 0.5s ease; }
+.lp-src { font-size:0.65rem; font-family:var(--mono); color:var(--text3); flex-shrink:0; }
+
+/* Panels area */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.panel {
+  background: var(--panel);
+  padding: 1.25rem 1.5rem;
+  border-right: 1px solid var(--line);
+}
+.panel:last-child { border-right: none; }
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.panel-title {
+  font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3);
+  display: flex; align-items: center; gap: 7px;
+}
+.panel-title::before { content:''; display:block; width:3px; height:12px; border-radius:2px; background:var(--blue); flex-shrink:0; }
+.legend { display:flex; gap:14px; font-size:0.7rem; color:var(--text2); }
+.leg { display:flex; align-items:center; gap:5px; }
+.leg-line { width:14px; height:2px; border-radius:1px; }
+.chart-wrap { position:relative; height:180px; }
+
+/* Simon panel */
+.seq-chips { display:flex; flex-wrap:wrap; gap:5px; min-height:28px; margin-bottom:8px; }
+.sc { font-size:0.68rem; font-weight:500; padding:3px 10px; border-radius:99px; border:1px solid var(--line); background:rgba(255,255,255,0.03); color:var(--text3); transition:all 0.14s; }
+.sc.on   { background:var(--blue); color:var(--white); border-color:var(--blue); }
+.sc.done { background:transparent; color:var(--text3); border-color:var(--line2); }
+.seq-status { font-size:0.7rem; color:var(--text2); margin-bottom:8px; }
+.text-btn { font-family:'Plus Jakarta Sans',sans-serif; font-size:0.72rem; font-weight:600; padding:5px 12px; border:1px solid var(--line); border-radius:5px; background:transparent; color:var(--text2); cursor:pointer; transition:all 0.14s; display:inline-block; }
+.text-btn:hover { border-color:var(--blue); color:var(--blue2); }
+.panel-title-divider { font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); display:flex; align-items:center; gap:7px; margin:1rem 0 0.75rem; }
+.panel-title-divider::before { content:''; display:block; width:3px; height:12px; border-radius:2px; background:var(--cyan); flex-shrink:0; }
+
+/* Log */
+.log-section { padding: 1.25rem 1.5rem; flex: 1; }
+.log-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+.log-buttons { display:flex; gap:7px; }
+.btn-primary { font-family:'Plus Jakarta Sans',sans-serif; font-size:0.72rem; font-weight:600; padding:6px 14px; background:var(--blue); color:var(--white); border:none; border-radius:5px; cursor:pointer; transition:background 0.14s; }
+.btn-primary:hover { background:var(--blue2); }
+.btn-ghost { font-family:'Plus Jakarta Sans',sans-serif; font-size:0.72rem; font-weight:600; padding:6px 14px; background:transparent; border:1px solid var(--line); border-radius:5px; color:var(--text2); cursor:pointer; transition:all 0.14s; }
+.btn-ghost:hover { border-color:var(--blue); color:var(--blue2); }
+.tbl-wrap { border:1px solid var(--line); border-radius:7px; overflow:hidden; background:var(--panel); max-height:260px; overflow-y:auto; }
+table { width:100%; border-collapse:collapse; font-size:0.78rem; }
+thead th { font-size:0.58rem; font-weight:700; text-transform:uppercase; letter-spacing:0.09em; color:var(--text3); text-align:left; padding:9px 14px; background:rgba(255,255,255,0.03); border-bottom:1px solid var(--line); position:sticky; top:0; }
+tbody tr { border-bottom:1px solid var(--line2); transition:background .1s; }
+tbody tr:hover { background:rgba(255,255,255,0.03); }
+tbody tr:last-child { border-bottom:none; }
+tbody td { padding:8px 14px; color:var(--text); }
+.td-mono { font-family:var(--mono); font-size:0.68rem; color:var(--text3); }
+.tag { font-size:0.6rem; font-weight:700; padding:2px 8px; border-radius:99px; text-transform:uppercase; letter-spacing:0.04em; }
+.tag.fast { background:rgba(31,201,122,.15); color:#4fd89a; }
+.tag.ok   { background:rgba(61,142,240,.15); color:var(--blue3); }
+.tag.slow { background:rgba(240,144,64,.15); color:#f0b070; }
+.tag.miss { background:rgba(240,80,80,.15);  color:#f09090; }
+
+/* Status bar */
+.statusbar { border-top:1px solid var(--line); padding:0.5rem 1.5rem; display:flex; align-items:center; justify-content:space-between; background:var(--panel); font-size:0.68rem; flex-shrink:0; }
+.status-left { display:flex; align-items:center; gap:7px; color:var(--text2); }
+.status-right { color:var(--text3); font-family:var(--mono); font-size:0.65rem; display:flex; gap:16px; align-items:center; }
+.enc-status { color:var(--green); display:none; }
+
+/* Encrypt modal */
+#enc-modal { position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; }
+#enc-modal.open { display:flex; }
+.enc-card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:2rem; width:360px; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+.enc-title { font-size:1rem; font-weight:700; color:var(--white); margin-bottom:0.3rem; }
+.enc-sub { font-size:0.73rem; color:var(--text2); margin-bottom:1.25rem; line-height:1.5; }
+.enc-input { width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:6px; font-family:var(--mono); font-size:0.85rem; color:var(--white); background:var(--bg3); outline:none; margin-bottom:10px; transition:border-color 0.14s; }
+.enc-input:focus { border-color:var(--blue); }
+.enc-row { display:flex; gap:8px; }
+.enc-ok  { flex:1; padding:9px; background:var(--blue); color:var(--white); border:none; border-radius:6px; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.82rem; font-weight:600; cursor:pointer; }
+.enc-ok:hover { background:var(--blue2); }
+.enc-cancel { padding:9px 14px; background:transparent; border:1px solid var(--line); border-radius:6px; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.82rem; color:var(--text2); cursor:pointer; }
+.enc-cancel:hover { border-color:var(--text2); }
+.enc-note { font-size:0.65rem; color:var(--text3); margin-top:10px; line-height:1.5; }
+
+/* Serial monitor */
+#serial-monitor-wrap { display:none; border-top:1px solid var(--line); background:#070e1a; flex-shrink:0; }
+.serial-header { display:flex; align-items:center; justify-content:space-between; padding:6px 14px; border-bottom:1px solid rgba(255,255,255,0.05); }
+.serial-header-label { font-size:0.58rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text3); }
+.serial-close { font-family:var(--mono); font-size:0.62rem; background:none; border:none; color:var(--text3); cursor:pointer; padding:0; }
+.serial-close:hover { color:var(--text); }
+#serial-body { margin:0; padding:8px 14px; font-family:var(--mono); font-size:0.65rem; color:rgba(90,163,245,0.75); line-height:1.65; max-height:130px; overflow-y:auto; white-space:pre-wrap; word-break:break-all; }
+
+/* Decrypt modal */
+#decrypt-modal { position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; }
+#decrypt-modal.open { display:flex; }
+.dec-file-input { font-size:0.75rem; color:var(--text2); margin-bottom:10px; width:100%; }
+.dec-error { font-size:0.68rem; color:var(--red); margin-top:8px; min-height:16px; }
+
+/* Flash */
+.flash { position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:0; transition:opacity .08s; }
+.flash.g { background:rgba(31,201,122,.05); }
+.flash.r { background:rgba(240,80,80,.06); }
+.flash.show { opacity:1; }
+
+/* HOW IT WORKS page */
+.info-page-wrap { background: var(--bg); flex: 1; overflow-y: auto; }
+.info-nav {
+  background: var(--bg2);
+  height: 54px; padding: 0 1.75rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 100;
+}
+.info-nav-links { display:flex; gap:4px; }
+.inav-btn { padding:5px 13px; border-radius:99px; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.72rem; color:var(--text3); cursor:pointer; transition:background .14s,color .14s; border:none; background:transparent; }
+.inav-btn:hover { background:rgba(255,255,255,.07); color:var(--text); }
+.inav-btn.active { background:rgba(255,255,255,.08); color:var(--white); font-weight:600; }
+.inav-lock { background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:99px; padding:4px 12px; font-size:0.72rem; color:var(--text3); cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; }
+.inav-lock:hover { background:rgba(255,255,255,.1); color:var(--text); }
+
+.info-hero { background:var(--bg2); padding:4rem 2rem 3.5rem; text-align:center; border-bottom:1px solid var(--line); }
+.info-eyebrow { font-size:0.6rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--cyan); margin-bottom:1rem; }
+.info-hero h1 { font-size:2.2rem; font-weight:700; color:var(--white); letter-spacing:-.03em; margin-bottom:.75rem; }
+.info-lead { font-size:0.9rem; color:var(--text2); max-width:560px; margin:0 auto; line-height:1.75; }
+
+.info-content { max-width:840px; margin:0 auto; padding:3rem 1.5rem 5rem; }
+.info-section { margin-bottom:3rem; }
+.info-section-title { font-size:1.2rem; font-weight:700; color:var(--white); letter-spacing:-.02em; margin-bottom:.35rem; }
+.info-section-sub { font-size:0.84rem; color:var(--text2); margin-bottom:1.5rem; }
+.section-tag { display:inline-flex; align-items:center; gap:6px; background:rgba(61,142,240,.08); border:1px solid rgba(61,142,240,.18); border-radius:99px; padding:4px 12px; font-size:0.62rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--blue2); margin-bottom:.75rem; }
+.step-cards { display:flex; flex-direction:column; gap:.75rem; }
+.step-card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.25rem 1.5rem; display:flex; gap:1.25rem; align-items:flex-start; }
+.step-num { width:36px; height:36px; border-radius:9px; background:var(--blue); color:var(--white); font-size:.9rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.step-body h4 { font-size:.9rem; font-weight:700; color:var(--white); margin-bottom:.3rem; }
+.step-body p { font-size:.8rem; color:var(--text2); line-height:1.65; }
+.step-tip { display:inline-flex; align-items:center; gap:6px; margin-top:.5rem; background:rgba(61,142,240,.07); border:1px solid rgba(61,142,240,.15); border-radius:8px; padding:5px 10px; font-size:.72rem; color:var(--blue2); font-weight:500; }
+.step-body code { font-family:var(--mono); font-size:.78rem; background:rgba(255,255,255,.08); color:var(--blue3); padding:2px 7px; border-radius:4px; }
+.info-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.info-card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.25rem; }
+.info-card-tag { font-size:.8rem; font-weight:700; color:var(--blue2); margin-bottom:.6rem; font-family:var(--mono); }
+.info-card h4 { font-size:.88rem; font-weight:700; color:var(--white); margin-bottom:.3rem; }
+.info-card p { font-size:.78rem; color:var(--text2); line-height:1.65; }
+.result-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; margin-top:.75rem; }
+.result-box { text-align:center; padding:.85rem .5rem; border-radius:10px; border:1px solid var(--line); background:var(--bg3); }
+.result-dot { width:10px; height:10px; border-radius:50%; margin:0 auto .5rem; }
+.result-label { font-size:.75rem; font-weight:700; color:var(--white); }
+.result-desc { font-size:.68rem; color:var(--text2); margin-top:3px; line-height:1.4; }
+.info-divider { height:1px; background:var(--line); margin:2.5rem 0; }
+.faq-list { display:flex; flex-direction:column; gap:.7rem; }
+.faq-item { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:1rem 1.25rem; }
+.faq-q { font-size:.85rem; font-weight:700; color:var(--white); margin-bottom:.3rem; }
+.faq-a { font-size:.79rem; color:var(--text2); line-height:1.6; }
+
+/* WHO WE ARE page */
+.mission-box { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:2rem; margin-bottom:2rem; text-align:center; }
+.mission-box h2 { font-size:1.2rem; font-weight:700; color:var(--white); margin-bottom:.75rem; }
+.mission-box p { font-size:.85rem; color:var(--text2); line-height:1.8; max-width:560px; margin:0 auto; }
+.team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+.team-card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem 1.25rem; text-align:center; }
+.team-avatar { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:700; margin:0 auto .75rem; }
+.team-name { font-size:.88rem; font-weight:700; color:var(--white); margin-bottom:.15rem; }
+.team-role { font-size:.72rem; color:var(--text2); line-height:1.4; }
+.condition-box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem; margin-bottom:.75rem; display:flex; gap:1rem; }
+.condition-icon { font-size:1.75rem; flex-shrink:0; }
+.condition-body h4 { font-size:.9rem; font-weight:700; color:var(--white); margin-bottom:.3rem; }
+.condition-body p { font-size:.8rem; color:var(--text2); line-height:1.65; }
+.pub-box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:1.1rem 1.4rem; margin-bottom:.65rem; }
+.pub-box p { font-size:.79rem; color:var(--text2); line-height:1.6; }
+.pub-box cite { font-size:.72rem; color:var(--text3); display:block; margin-top:.35rem; }
+.contact-card { background:linear-gradient(135deg, var(--bg2) 0%, var(--bg3) 100%); border:1px solid var(--line); border-radius:14px; padding:2rem; text-align:center; }
+.contact-card h3 { font-size:1.1rem; font-weight:700; color:var(--white); margin-bottom:.5rem; }
+.contact-card p { font-size:.82rem; color:var(--text2); margin-bottom:1.25rem; line-height:1.6; }
+.contact-email { display:inline-block; background:rgba(255,255,255,.07); border:1px solid var(--line); border-radius:7px; padding:8px 20px; font-family:var(--mono); font-size:.83rem; color:var(--blue3); }
+
+/* FILE WARNING */
+#file-warning {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
+  background: #c06820; color: #fff;
+  padding: 10px 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; text-align: center;
+}
+#file-warning a { color: #fff; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<!-- File warning -->
+<div id="file-warning">
+  Open this file via the bridge: <code></code> → <a href="https://localhost:8443/">https://localhost:8443/</a>
+</div>
+<script>
+  if (!window.isSecureContext) document.getElementById('file-warning').style.display = 'block';
+</script>
+
+<!-- ══════════════════════════════════
+     AUTH PAGE
+══════════════════════════════════ -->
+<div class="page active" id="auth-page">
+
+<div class="auth-left">
+  <div class="auth-brand">
+    <div class="auth-logo"><span></span><span></span><span></span><span></span></div>
+    <span class="auth-brand-name">ReclaiMove</span>
+  </div>
+
+  <div class="auth-hero">
+    <div class="auth-eyebrow">Rehabilitation Technology</div>
+    <h1 class="auth-title">Built for<br>better <em>recovery</em></h1>
+    <p class="auth-body">ReclaiMove helps clinicians run structured, measurable reaction and attention training sessions — with real hardware, real data, and results you can act on.</p>
+
+  </div>
+
+  <div class="tile-demo">
+    <div class="tile-demo-label">Live tile preview</div>
+    <div class="tile-demo-grid" id="auth-tile-grid">
+      <div class="tile-sq"></div><div class="tile-sq"></div>
+      <div class="tile-sq"></div><div class="tile-sq"></div>
+      <div class="tile-sq"></div><div class="tile-sq"></div>
+      <div class="tile-sq"></div><div class="tile-sq"></div>
+      <div class="tile-sq"></div><div class="tile-sq"></div>
+      <div class="tile-sq"></div><div class="tile-sq"></div>
+    </div>
+  </div>
+
+  <div class="auth-footer">© 2025 ReclaiMove. All rights reserved.</div>
+</div>
+
+<div class="auth-right">
+  <div class="auth-card">
+
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="tab" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="form-panel active" id="panel-login">
+      <div class="form-title">Welcome back</div>
+      <div class="form-sub">Sign in to your ReclaiMove account</div>
+      <div class="banner error" id="login-error"><span>⚠</span><span id="login-error-text"></span></div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="login-email" placeholder="you@clinic.com" autocomplete="email"
+          onkeydown="if(event.key==='Enter')submitLogin()">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pw" placeholder="••••••••" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')submitLogin()">
+      </div>
+      <div class="forgot"><a href="#" onclick="showForgot(event)">Forgot password?</a></div>
+      <button class="submit-btn" id="login-btn" onclick="submitLogin()">Sign In<div class="spinner" id="login-spinner"></div></button>
+      <div class="divider">or</div>
+      <div class="terms">No account? <a href="#" onclick="switchTab('signup');return false;">Create one free</a></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="form-panel" id="panel-signup">
+      <div class="form-title">Create account</div>
+      <div class="form-sub">Get started with ReclaiMove today</div>
+      <div class="banner error" id="signup-error"><span>⚠</span><span id="signup-error-text"></span></div>
+      <div class="name-row">
+        <div class="field"><label>First name</label><input type="text" id="signup-first" placeholder="Jane" autocomplete="given-name"></div>
+        <div class="field"><label>Last name</label><input type="text" id="signup-last" placeholder="Smith" autocomplete="family-name"></div>
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="signup-email" placeholder="you@clinic.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Organization <span style="font-weight:400;color:var(--text3)">(optional)</span></label>
+        <input type="text" id="signup-org" placeholder="Clinic or team name" autocomplete="organization">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="signup-pw" placeholder="At least 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+        <div class="pw-strength" id="pw-strength">
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="strength-label" id="strength-label"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Confirm password</label>
+        <input type="password" id="signup-pw2" placeholder="••••••••" autocomplete="new-password"
+          onkeydown="if(event.key==='Enter')submitSignup()">
+      </div>
+      <button class="submit-btn" id="signup-btn" onclick="submitSignup()">Create Account<div class="spinner" id="signup-spinner"></div></button>
+      <div class="terms">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a></div>
+      <div class="divider">or</div>
+      <div class="terms">Already have an account? <a href="#" onclick="switchTab('login');return false;">Sign in</a></div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">✓</div>
+      <div class="success-title" id="success-title">You're in!</div>
+      <div class="success-sub" id="success-sub">Redirecting to your dashboard…</div>
+      <button class="go-btn" onclick="goToDashboard()">Open Dashboard →</button>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     DASHBOARD PAGE
+══════════════════════════════════ -->
+<div class="page" id="dashboard-page">
+
+<div class="flash" id="fl"></div>
+
+<!-- Encrypt modal -->
+<div id="enc-modal">
+  <div class="enc-card">
+    <div class="enc-title">Export Encrypted CSV</div>
+    <div class="enc-sub">Enter a password to encrypt this export. You'll need it to decrypt later.</div>
+    <input type="password" class="enc-input" id="enc-pw" placeholder="Export password" autocomplete="off"
+      onkeydown="if(event.key==='Enter')confirmExport()">
+    <div class="enc-row">
+      <button class="enc-ok" onclick="confirmExport()">Encrypt & Download</button>
+      <button class="enc-cancel" onclick="closeEncModal()">Cancel</button>
+    </div>
+    <div class="enc-note">Encrypted with AES-256-GCM. Use the Decrypt CSV button to read it back.</div>
+  </div>
+</div>
+
+<!-- Decrypt modal -->
+<div id="decrypt-modal">
+  <div class="enc-card">
+    <div class="enc-title">Decrypt CSV</div>
+    <div class="enc-sub">Upload an encrypted ReclaiMove export and enter the password used when exporting.</div>
+    <input type="file" accept=".enc" id="dec-file" class="dec-file-input">
+    <input type="password" class="enc-input" id="dec-pw" placeholder="Export password" autocomplete="off">
+    <div class="enc-row">
+      <button class="enc-ok" onclick="decryptAndDownload()">Decrypt & Download</button>
+      <button class="enc-cancel" onclick="document.getElementById('decrypt-modal').classList.remove('open')">Cancel</button>
+    </div>
+    <div class="dec-error" id="dec-error"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon"><span></span><span></span><span></span><span></span></div>
+    <span class="nav-name">ReclaiMove</span>
+  </div>
+  <div class="nav-right">
+    <div id="nav-user" class="nav-user">👤 <span id="nav-user-name"></span></div>
+    <div class="conn-badge" id="conn-badge">
+      <div class="conn-dot dead" id="conn-dot"></div>
+      <span id="conn-text">Not connected</span>
+    </div>
+    <button class="nav-btn" onclick="showPage('hiw')">How It Works</button>
+    <button class="nav-btn" onclick="showPage('who')">Who We Are</button>
+    <button class="nav-btn" onclick="lockDashboard()">Sign Out</button>
+    <div class="nav-clock" id="clock">00:00:00</div>
+  </div>
+</nav>
+
+<!-- SHELL -->
+<div class="shell" style="flex:1;min-height:0;">
+
+  <aside>
+    <!-- Devices -->
+    <div>
+      <div class="s-section-label">Devices</div>
+      <div class="device" id="dev-coord">
+        <div class="device-stripe offline" id="ds-coord"></div>
+        <div class="device-row">
+          <span class="device-name">Coordinator</span>
+          <span class="chip offline" id="chip-coord">Offline</span>
+        </div>
+        <div class="device-addr" id="addr-coord">—</div>
+      </div>
+      <div class="device" id="dev-t1">
+        <div class="device-stripe offline" id="ds-t1"></div>
+        <div class="device-row">
+          <span class="device-name">Tile 1</span>
+          <span class="chip offline" id="chip-t1">Offline</span>
+        </div>
+        <div class="device-addr" id="addr-t1">—</div>
+      </div>
+      <div class="device" id="dev-t2">
+        <div class="device-stripe offline" id="ds-t2"></div>
+        <div class="device-row">
+          <span class="device-name">Tile 2</span>
+          <span class="chip offline" id="chip-t2">Offline</span>
+        </div>
+        <div class="device-addr" id="addr-t2">—</div>
+      </div>
+    </div>
+
+    <!-- Game Setup -->
+    <div>
+      <div class="s-section-label">Session</div>
+      <div class="cfg-block">
+        <div class="cfg-label">Mode</div>
+        <div class="seg">
+          <button class="seg-btn on" id="btn-reaction" onclick="setMode('reaction')">Reaction</button>
+          <button class="seg-btn" id="btn-simon" onclick="setMode('simon')">Simon Says</button>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--line2);border-radius:5px;padding:9px 10px;margin-bottom:12px;">
+          <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:7px;">Hardware Config</div>
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:4px;"><span style="color:var(--text3);">Activations</span><span style="color:var(--white);font-family:var(--mono);">10</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:4px;"><span style="color:var(--text3);">Normal window</span><span style="color:var(--white);font-family:var(--mono);">10 s</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:4px;"><span style="color:var(--text3);">Grace blink</span><span style="color:var(--white);font-family:var(--mono);">5 s</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;"><span style="color:var(--text3);">Sides</span><span style="color:var(--white);font-family:var(--mono);">left / right</span></div>
+        </div>
+        <button class="start-btn" id="go-btn" onclick="toggleGame()" disabled>Connect bridge first</button>
+      </div>
+    </div>
+
+    <!-- Hardware / Bridge -->
+    <div style="margin-top:auto;">
+      <div class="s-section-label">Bridge</div>
+      <div class="bridge-block">
+        <div class="bridge-info">
+          Run <code></code> (or your port), then plug in the coordinator.
+        </div>
+        <div class="bridge-status-row">
+          <div class="conn-dot dead" id="hw-dot"></div>
+          <span class="bridge-status-text" id="hw-status-text" style="color:var(--text3);">No hardware</span>
+        </div>
+        <div class="bridge-port" id="hw-port-label">—</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Rounds</div>
+        <div class="stat-num" id="m-rounds">0</div>
+        <div class="stat-unit">this session</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Avg Reaction</div>
+        <div class="stat-num blue" id="m-avg">—</div>
+        <div class="stat-unit">milliseconds</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Best Time</div>
+        <div class="stat-num blue2" id="m-best">—</div>
+        <div class="stat-unit">milliseconds</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Missed</div>
+        <div class="stat-num red" id="m-miss">0</div>
+        <div class="stat-unit">timeouts</div>
+      </div>
+    </div>
+
+    <!-- Round progress bar -->
+    <div id="live-progress-wrap">
+      <div class="lp-label" id="lp-label">Round 0 / 0</div>
+      <div class="lp-track"><div class="lp-fill" id="lp-fill"></div></div>
+      <div class="lp-src" id="lp-src">hardware</div>
+    </div>
+
+    <!-- Charts + Simon -->
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Reaction Times</div>
+          <div class="legend">
+            <div class="leg"><div class="leg-line" style="background:#5aa3f5"></div>Tile 1</div>
+            <div class="leg"><div class="leg-line" style="background:#7dbcff;border-top:2px dashed #7dbcff;height:0;width:14px;"></div>Tile 2</div>
+            <div class="leg"><div class="leg-line" style="background:#435a79"></div>Coord</div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="rtChart"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Simon Sequence</div>
+        <div class="seq-chips" id="seq-wrap"></div>
+        <div class="seq-status" id="seq-status">No sequence yet.</div>
+        <button class="text-btn" onclick="generateSimon()">↻ New Sequence</button>
+        <div class="panel-title-divider">Result Distribution</div>
+        <div class="chart-wrap" style="height:100px;">
+          <canvas id="scChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session log -->
+    <div class="log-section">
+      <div class="log-head">
+        <div class="panel-title">Session Log</div>
+        <div class="log-buttons">
+          <button class="btn-primary" onclick="openEncModal()">🔒 Export Encrypted CSV</button>
+          <button class="btn-ghost" onclick="openDecryptTool()">Decrypt CSV</button>
+          <button class="btn-ghost" onclick="clearLog()">Clear</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Tile</th><th>Side</th><th>Pressure (lb)</th><th>Time (ms)</th><th>Result</th><th>Timestamp</th></tr></thead>
+          <tbody id="log-body">
+            <tr><td colspan="7" style="color:var(--text3);text-align:center;padding:2rem 0;">Connect the bridge and start a game to see results.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Serial monitor -->
+    <div id="serial-monitor-wrap">
+      <div class="serial-header">
+        <span class="serial-header-label">Serial Monitor</span>
+        <button class="serial-close" onclick="toggleSerial()">✕ close</button>
+      </div>
+      <pre id="serial-body"></pre>
+    </div>
+
+    <!-- Status bar -->
+    <div class="statusbar">
+      <div class="status-left">
+        <div class="conn-dot dead" id="status-dot"></div>
+        <span id="status-msg">Waiting for bridge connection</span>
+      </div>
+      <div class="status-right">
+        <span class="enc-status" id="enc-status">🔒 Encrypted</span>
+        <button onclick="toggleSerial()" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:0.65rem;background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:4px;padding:2px 9px;color:var(--text3);cursor:pointer;">Serial log</button>
+        <span id="session-id" style="font-family:var(--mono);">—</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     HOW IT WORKS PAGE
+══════════════════════════════════ -->
+<div class="page" id="hiw-page">
+<div class="info-page-wrap">
+<nav class="info-nav">
+  <div class="nav-logo" onclick="showPage('dashboard')" style="cursor:pointer;">
+    <div class="nav-logo-icon"><span></span><span></span><span></span><span></span></div>
+    <span class="nav-name">ReclaiMove</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="info-nav-links">
+      <button class="inav-btn" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="inav-btn active" onclick="showPage('hiw')">How It Works</button>
+      <button class="inav-btn" onclick="showPage('who')">Who We Are</button>
+    </div>
+    <button class="inav-lock" onclick="lockDashboard()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="info-hero">
+  <div class="info-eyebrow">Clinician Reference</div>
+  <h1>Using ReclaiMove with Your Patient</h1>
+  <p class="info-lead">A practical guide for clinicians running sessions — from hardware setup through to reading and exporting results.</p>
+</div>
+
+<div class="info-content">
+  <div class="info-section">
+    <div class="section-tag">Before the Session</div>
+    <div class="info-section-title">Getting set up</div>
+    <div class="info-section-sub">You need the coordinator tile connected via USB and the bridge program running on your laptop.</div>
+    <div class="step-cards">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Plug in the coordinator tile</h4>
+          <p>Connect the coordinator (the main tile) to your laptop via USB. Place the other tiles within reach of the patient — one on the left, one on the right, to encourage full spatial scanning.</p>
+          <span class="step-tip">Left-side tiles are activated more frequently by default to target left hemispace neglect.</span>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Start the bridge program</h4>
+          <p>Open a terminal and run <code></code> (or your serial port). First-time setup: run <code></code> to generate a TLS certificate, then open <code>https://localhost:8443/</code> in your browser.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Wait for tiles to bind</h4>
+          <p>The coordinator will advertise a Zigbee network. Child tiles (the patient-side tiles) will join automatically. The sidebar will show each device turn green as it comes online.</p>
+          <span class="step-tip">The coordinator opens the network for 180 seconds on boot. Power tiles on within that window.</span>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Configure the session</h4>
+          <p>Choose your mode (Reaction or Simon Says), set the difficulty, and pick the number of rounds. For new patients, start with <strong>Easy</strong> and <strong>10 rounds</strong>.</p>
+          <span class="step-tip">Easy = 10 s timeout · Medium = 5 s · Hard = 2 s</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-section">
+    <div class="section-tag">Game Modes</div>
+    <div class="info-section-title">What the patient experiences</div>
+    <div class="info-section-sub">Both modes target spatial attention and upper-limb activation.</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-tag">RT — Reaction</div>
+        <h4>Reaction Mode</h4>
+        <p>A tile LED lights up at random. The patient scans, locates the lit tile, and presses it. Reaction time is recorded in milliseconds from the hardware. Best for assessing spontaneous spatial scanning.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-tag">SQ — Simon Says</div>
+        <h4>Simon Says Mode</h4>
+        <p>Tiles activate in a sequence you configure. Use this when you want the patient to practice a specific scanning pattern — for example, left-to-right or across the midline.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-section">
+    <div class="section-tag">During the Session</div>
+    <div class="info-section-title">What happens round by round</div>
+    <div class="info-section-sub">The coordinator runs each round automatically. No manual timing needed.</div>
+    <div class="step-cards">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>A tile lights up</h4>
+          <p>The coordinator selects a tile (random in Reaction mode, sequential in Simon mode) and turns its LED on via Zigbee. A 10-second countdown begins on the hardware.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Patient presses the tile</h4>
+          <p>When pressed, the child tile turns its own light off (signalling the coordinator) and sends a Zigbee message. The coordinator records the elapsed time and the dashboard updates in real time.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Result is classified</h4>
+          <p>Each response is automatically rated based on elapsed time and the active difficulty setting.</p>
+          <div class="result-grid">
+            <div class="result-box"><div class="result-dot" style="background:#1fc97a"></div><div class="result-label">Fast</div><div class="result-desc">Under 400 ms</div></div>
+            <div class="result-box"><div class="result-dot" style="background:#5aa3f5"></div><div class="result-label">OK</div><div class="result-desc">Comfortable range</div></div>
+            <div class="result-box"><div class="result-dot" style="background:#f09040"></div><div class="result-label">Slow</div><div class="result-desc">Responded but late</div></div>
+            <div class="result-box"><div class="result-dot" style="background:#f05050"></div><div class="result-label">Miss</div><div class="result-desc">No press in time</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Repeat for all rounds</h4>
+          <p>After a 1-second pause, the next round begins automatically. Charts and the session log update in real time. You can stop the session at any time with the Stop button.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-section">
+    <div class="section-tag">Reading the Results</div>
+    <div class="info-section-title">What the dashboard tells you</div>
+    <div class="info-section-sub">The four summary numbers at the top update after every round.</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-tag">#</div>
+        <h4>Rounds completed</h4>
+        <p>Stimulus-response cycles completed this session. Confirms the patient finished the intended number of rounds.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-tag">ms</div>
+        <h4>Average reaction time</h4>
+        <p>Mean response time across successful presses. A lower average across sessions reflects improving spatial attention and motor speed.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-tag">PB</div>
+        <h4>Best time</h4>
+        <p>The fastest single response in the session. A useful motivational reference to share with patients at the end of a session.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-tag">MT</div>
+        <h4>Missed rounds</h4>
+        <p>Rounds with no press within the timeout. A high miss rate on left-side tiles may indicate left-side neglect severity.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-section">
+    <div class="section-tag">FAQ</div>
+    <div class="info-section-title">Common questions</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">The dashboard says "Not connected" even though the bridge is running.</div>
+        <div class="faq-a">The browser must open the dashboard via <strong>https://localhost:8443/</strong> — not as a local file. If you see a certificate warning, accept it (it's self-signed). Check that the correct serial port is passed to bridge.js.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">The coordinator is online but tiles show as Offline.</div>
+        <div class="faq-a">Power on the child tiles while the coordinator's Zigbee network is open (within 180 seconds of coordinator boot). If you miss the window, reboot the coordinator. The dashboard will show tiles as Online as they bind.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Why is there no simulation mode?</div>
+        <div class="faq-a">ReclaiMove is a clinical measurement tool. All reaction times come directly from the ESP32-H2 hardware to ensure accuracy. Simulated data could never represent real patient performance, so it has no place here.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do I export session data?</div>
+        <div class="faq-a">Click "Export Encrypted CSV" in the session log, set a password, and download the .enc file. Use "Decrypt CSV" to read it back later. Exports are AES-256-GCM encrypted and never leave the local HTTPS connection.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     WHO WE ARE PAGE
+══════════════════════════════════ -->
+<div class="page" id="who-page">
+<div class="info-page-wrap">
+<nav class="info-nav">
+  <div class="nav-logo" onclick="showPage('dashboard')" style="cursor:pointer;">
+    <div class="nav-logo-icon"><span></span><span></span><span></span><span></span></div>
+    <span class="nav-name">ReclaiMove</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="info-nav-links">
+      <button class="inav-btn" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="inav-btn" onclick="showPage('hiw')">How It Works</button>
+      <button class="inav-btn active" onclick="showPage('who')">Who We Are</button>
+    </div>
+    <button class="inav-lock" onclick="lockDashboard()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="info-hero">
+  <div class="info-eyebrow">Our Story</div>
+  <h1>Who We Are</h1>
+  <p class="info-lead">A small team with a clear goal: make rehabilitation technology that actually works in a clinical setting.</p>
+</div>
+
+<div class="info-content">
+  <div class="mission-box">
+    <h2>Our Mission</h2>
+    <p>ReclaiMove exists because rehabilitation deserves better tools. We set out to build something clinicians could actually use — precise, straightforward, and focused entirely on patient outcomes.</p>
+  </div>
+
+  <div class="info-section">
+    <div class="info-section-title">The Team</div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(61,142,240,0.12);color:var(--blue2);">EE</div>
+        <div class="team-name">Embedded Engineering</div>
+        <div class="team-role">Hardware firmware, wireless communication, real-time timing</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(31,201,122,0.12);color:var(--green);">CL</div>
+        <div class="team-name">Clinical Lead</div>
+        <div class="team-role">Occupational therapy, neglect rehabilitation, session design</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(34,212,196,0.12);color:var(--cyan);">UX</div>
+        <div class="team-name">Design & Software</div>
+        <div class="team-role">Dashboard, bridge software, data export, user experience</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-section">
+    <div class="info-section-title">Conditions we address</div>
+    <div class="condition-box">
+      <div class="condition-icon">🧠</div>
+      <div class="condition-body">
+        <h4>Hemispatial Neglect</h4>
+        <p>After a stroke affecting the right hemisphere, many patients fail to attend to stimuli on their left side. ReclaiMove's asymmetric tile placement with left-bias activation directly targets this deficit through repetitive spatial scanning practice.</p>
+      </div>
+    </div>
+    <div class="condition-box">
+      <div class="condition-icon">🫱</div>
+      <div class="condition-body">
+        <h4>Upper Limb Motor Rehabilitation</h4>
+        <p>Pressing a physical tile provides the haptic feedback and active movement that screen-based systems cannot replicate. The reaching motion required to access laterally-placed tiles promotes shoulder and arm activation.</p>
+      </div>
+    </div>
+    <div class="condition-box">
+      <div class="condition-icon">⚡</div>
+      <div class="condition-body">
+        <h4>Reaction Time & Attention</h4>
+        <p>The timed nature of each round creates an attentional demand that drives neuroplastic adaptation. Millisecond-accurate hardware measurement (not software simulation) is essential for tracking real progress over sessions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-section">
+    <div class="info-section-title">Evidence base</div>
+    <div class="faq-list">
+      <div class="pub-box">
+        <p>Spatial attention training using lateralized cuing and active reaching has demonstrated statistically significant improvements in standard neglect assessments after structured sessions.</p>
+        <cite>Luauté et al., Neuroscience & Biobehavioral Reviews, 2006</cite>
+      </div>
+      <div class="pub-box">
+        <p>Repetitive task-oriented reaching to ipsilesional and contralesional targets drives cortical reorganisation in post-stroke upper limb rehabilitation.</p>
+        <cite>Woldag & Hummelsheim, Journal of Neurology, 2002</cite>
+      </div>
+      <div class="pub-box">
+        <p>Gamification of rehabilitation tasks increases patient engagement and adherence when measurable feedback is provided in real time.</p>
+        <cite>Burke et al., Proceedings of ACM CHI, 2009</cite>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="contact-card">
+    <h3>Get in touch</h3>
+    <p>Questions about ReclaiMove, integrating it into your clinical workflow, or research collaboration?</p>
+    <div class="contact-email">reclaimove@gmail.com</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ══════ PAGE ROUTER ══════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById(id + '-page');
+  if (pg) pg.classList.add('active');
+  if (id === 'dashboard') {
+    initDashboard();
+    setTimeout(() => { try { rtChart.resize(); scChart.resize(); } catch(e) {} }, 60);
+  }
+}
+
+/* ══════ AUTH HELPERS ══════ */
+function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+async function hashPw(pw) {
+  if (!crypto.subtle) return btoa(pw); // fallback for non-HTTPS
+  const data = new TextEncoder().encode(pw);
+  const buf  = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('rcv_users') || '{}'); } catch { return {}; }
+}
+function saveUsers(u) { localStorage.setItem('rcv_users', JSON.stringify(u)); }
+
+function switchTab(t) {
+  ['login','signup'].forEach(x => {
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+    document.getElementById('panel-'+x).classList.toggle('active', x===t);
+  });
+  clearErrors();
+}
+
+function clearErrors() {
+  document.querySelectorAll('.banner').forEach(b => b.classList.remove('show'));
+  document.querySelectorAll('input.error').forEach(i => i.classList.remove('error'));
+}
+
+function showError(id, msg) {
+  const b = document.getElementById(id);
+  b.querySelector('span:last-child').textContent = msg;
+  b.classList.add('show');
+}
+
+function markError(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('error'); el.focus(); }
+}
+
+function setLoading(btnId, spinnerId, on) {
+  const btn = document.getElementById(btnId);
+  const sp  = document.getElementById(spinnerId);
+  btn.disabled = on;
+  sp.style.display = on ? 'block' : 'none';
+}
+
+function checkStrength(pw) {
+  const wrap = document.getElementById('pw-strength');
+  const fill = document.getElementById('strength-fill');
+  const lbl  = document.getElementById('strength-label');
+  if (!pw) { wrap.classList.remove('visible'); return; }
+  wrap.classList.add('visible');
+  let score = 0;
+  if (pw.length >= 8)  score++;
+  if (pw.length >= 12) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    {w:'25%', bg:'#f05050', t:'Weak'},
+    {w:'50%', bg:'#f09040', t:'Fair'},
+    {w:'75%', bg:'#5aa3f5', t:'Good'},
+    {w:'100%',bg:'#1fc97a', t:'Strong'},
+  ];
+  const l = levels[Math.min(score - 1, 3)] || levels[0];
+  fill.style.width = l.w; fill.style.background = l.bg;
+  lbl.textContent = l.t; lbl.style.color = l.bg;
+}
+
+/* ══════ LOGIN ══════ */
+async function submitLogin() {
+  clearErrors();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pw    = document.getElementById('login-pw').value;
+  if (!email) { markError('login-email'); showError('login-error','Please enter your email address.'); return; }
+  if (!validateEmail(email)) { markError('login-email'); showError('login-error','Please enter a valid email address.'); return; }
+  if (!pw) { markError('login-pw'); showError('login-error','Please enter your password.'); return; }
+  setLoading('login-btn','login-spinner',true);
+  await new Promise(r => setTimeout(r, 500));
+  const users = getUsers();
+  const hash  = await hashPw(pw);
+  if (!users[email]) { setLoading('login-btn','login-spinner',false); markError('login-email'); showError('login-error','No account found with that email.'); return; }
+  if (users[email].hash !== hash) { setLoading('login-btn','login-spinner',false); markError('login-pw'); showError('login-error','Incorrect password.'); return; }
+  sessionStorage.setItem('rcv_user', JSON.stringify({ email, name: users[email].name }));
+  sessionStorage.setItem('rcv_auth', 'authenticated');
+  showSuccess(`Welcome back, ${users[email].name.split(' ')[0]}!`, 'Taking you to your dashboard…');
+}
+
+/* ══════ SIGNUP ══════ */
+async function submitSignup() {
+  clearErrors();
+  const first = document.getElementById('signup-first').value.trim();
+  const last  = document.getElementById('signup-last').value.trim();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const pw    = document.getElementById('signup-pw').value;
+  const pw2   = document.getElementById('signup-pw2').value;
+  if (!first) { markError('signup-first'); showError('signup-error','Please enter your first name.'); return; }
+  if (!last)  { markError('signup-last');  showError('signup-error','Please enter your last name.');  return; }
+  if (!email || !validateEmail(email)) { markError('signup-email'); showError('signup-error','Please enter a valid email address.'); return; }
+  if (pw.length < 8) { markError('signup-pw'); showError('signup-error','Password must be at least 8 characters.'); return; }
+  if (pw !== pw2) { markError('signup-pw2'); showError('signup-error','Passwords do not match.'); return; }
+  setLoading('signup-btn','signup-spinner',true);
+  await new Promise(r => setTimeout(r, 600));
+  const users = getUsers();
+  if (users[email]) { setLoading('signup-btn','signup-spinner',false); markError('signup-email'); showError('signup-error','An account with that email already exists.'); return; }
+  const hash = await hashPw(pw);
+  const name = `${first} ${last}`;
+  users[email] = { hash, name, org: document.getElementById('signup-org').value.trim(), created: new Date().toISOString() };
+  saveUsers(users);
+  sessionStorage.setItem('rcv_user', JSON.stringify({ email, name }));
+  sessionStorage.setItem('rcv_auth', 'authenticated');
+  showSuccess('Account created!', `Welcome to ReclaiMove, ${first}. Your dashboard is ready.`);
+}
+
+function showSuccess(title, sub) {
+  ['panel-login','panel-signup'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.querySelector('.tabs').style.display = 'none';
+  const ss = document.getElementById('success-screen');
+  document.getElementById('success-title').textContent = title;
+  document.getElementById('success-sub').textContent = sub;
+  ss.classList.add('show');
+  setTimeout(goToDashboard, 2000);
+}
+
+function goToDashboard() {
+  initDashboard();
+  showPage('dashboard');
+  setTimeout(() => { try { rtChart.resize(); scChart.resize(); } catch(e) {} }, 60);
+}
+
+function showForgot(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  if (!email || !validateEmail(email)) { markError('login-email'); showError('login-error','Enter your email address above first.'); return; }
+  const b = document.getElementById('login-error');
+  b.className = 'banner success show';
+  b.innerHTML = '<span>✓</span><span>If that email is registered, a reset link has been sent.</span>';
+  setTimeout(() => { b.className = 'banner error'; b.classList.remove('show'); }, 4000);
+}
+
+function lockDashboard() {
+  sessionStorage.removeItem('rcv_auth');
+  sessionStorage.removeItem('rcv_user');
+  showPage('auth');
+}
+
+/* ══════ ON LOAD ══════ */
+if (sessionStorage.getItem('rcv_auth') === 'authenticated') {
+  showPage('dashboard');
+} else {
+  showPage('auth');
+}
+
+/* ══════ CRYPTO EXPORT ══════ */
+async function deriveKey(password, salt) {
+  if (!window.isSecureContext || !crypto.subtle) throw new Error('Encryption requires HTTPS. Open via https://localhost:8443/');
+  const keyMat = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', salt, iterations:200000, hash:'SHA-256' }, keyMat, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+}
+async function encryptData(plaintext, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv   = crypto.getRandomValues(new Uint8Array(12));
+  const key  = await deriveKey(password, salt);
+  const enc  = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(plaintext));
+  const magic = new TextEncoder().encode('RCV1');
+  const out = new Uint8Array(4 + 16 + 12 + enc.byteLength);
+  out.set(magic, 0); out.set(salt, 4); out.set(iv, 20); out.set(new Uint8Array(enc), 32);
+  return out;
+}
+async function decryptData(bytes, password) {
+  const magic = new TextDecoder().decode(bytes.slice(0,4));
+  if (magic !== 'RCV1') throw new Error('Not a valid ReclaiMove export.');
+  const salt = bytes.slice(4, 20); const iv = bytes.slice(20, 32); const data = bytes.slice(32);
+  const key  = await deriveKey(password, salt);
+  const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, data);
+  return new TextDecoder().decode(plain);
+}
+
+function openEncModal() {
+  if (!sessionLog.length) { setStatus('No data to export.'); return; }
+  document.getElementById('enc-modal').classList.add('open');
+  setTimeout(() => document.getElementById('enc-pw').focus(), 50);
+}
+function closeEncModal() { document.getElementById('enc-modal').classList.remove('open'); document.getElementById('enc-pw').value = ''; }
+async function confirmExport() {
+  const pw = document.getElementById('enc-pw').value;
+  if (!pw) return;
+  const rows = [['Session','Round','Tile','Side','Pressure_lb','Reaction_ms','Result','Timestamp']];
+  sessionLog.forEach(e => rows.push([SID, e.round, `"${e.tile}"`, e.side, e.pressure != null ? e.pressure.toFixed(2) : '', e.ms ?? '', e.rk, e.ts]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const encrypted = await encryptData(csv, pw);
+  const blob = new Blob([encrypted], { type:'application/octet-stream' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `reclaimove_${SID}.enc`; a.click();
+  closeEncModal(); setStatus(`Encrypted export saved (${sessionLog.length} rows).`);
+}
+function openDecryptTool() { document.getElementById('decrypt-modal').classList.add('open'); }
+async function decryptAndDownload() {
+  const file = document.getElementById('dec-file').files[0];
+  const pw   = document.getElementById('dec-pw').value;
+  const errEl = document.getElementById('dec-error');
+  errEl.textContent = '';
+  if (!file || !pw) { errEl.textContent = 'Please select a file and enter a password.'; return; }
+  try {
+    const buf = await file.arrayBuffer();
+    const csv = await decryptData(new Uint8Array(buf), pw);
+    const blob = new Blob([csv], { type:'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name.replace('.enc','.csv'); a.click();
+    document.getElementById('decrypt-modal').classList.remove('open');
+    document.getElementById('dec-pw').value = '';
+  } catch { errEl.textContent = 'Decryption failed — wrong password or corrupted file.'; }
+}
+
+/* ══════ DASHBOARD STATE ══════ */
+let mode = 'reaction', diff = 'easy', running = false;
+let hwConnected = false;
+let _tilesReady = false;   // true once at least one tile has reported device_found
+let sessionLog = [], simonSeq = [];
+let rtChart = null, scChart = null;
+let SID = '';
+let _dashInited = false;
+
+const TILES = ['Coordinator','Tile 1','Tile 2'];
+const TCLR  = ['#435a79','#5aa3f5','#7dbcff'];
+const DT    = { easy:10000, medium:5000, hard:2000 };
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-reaction').classList.toggle('on', m==='reaction');
+  document.getElementById('btn-simon').classList.toggle('on', m==='simon');
+}
+function setDiff(d) {
+  diff = d;
+  ['easy','medium','hard'].forEach(x => document.getElementById('d-'+x).classList.toggle('on', x===d));
+}
+
+function generateSimon() {
+  const el = document.getElementById('rnd-s');
+  const n = el ? parseInt(el.value) : 10;
+  simonSeq = Array.from({ length: n }, () => Math.floor(Math.random() * 3));
+  renderSeq(-1);
+  document.getElementById('seq-status').textContent = `${n}-step sequence ready.`;
+}
+function renderSeq(active) {
+  document.getElementById('seq-wrap').innerHTML = simonSeq.map((t,i) => {
+    const cls = i < active ? 'sc done' : i === active ? 'sc on' : 'sc';
+    return `<span class="${cls}">${t===0?'CO':'T'+t}</span>`;
+  }).join('');
+}
+
+/* ══════ GAME CONTROL ══════ */
+function toggleGame() {
+  if (running) {
+    stopGame();
+  } else {
+    resetCharts();
+    if (hwConnected) {
+      startHardwareGame();
+    } else {
+      setStatus('Connect the bridge and coordinator first.');
+    }
+  }
+}
+
+function stopGame() {
+  if (_ws && _ws.readyState === 1) {
+    _ws.send(JSON.stringify({ type:'stop_game' }));
+    setStatus('Stop sent to hardware…');
+  }
+  running = false;
+  updateStartBtn();
+  updateHwProgress(0, 0);
+}
+
+function resetCharts() {
+  sessionLog = [];
+  if (rtChart) { rtChart.data.labels = []; rtChart.data.datasets.forEach(d => d.data = []); rtChart.update(); }
+  if (scChart) { scChart.data.datasets[0].data = [0,0,0,0]; scChart.update(); }
+  document.getElementById('log-body').innerHTML = '';
+  ['m-rounds','m-avg','m-best'].forEach(id => document.getElementById(id).textContent = '—');
+  document.getElementById('m-rounds').textContent = '0';
+  document.getElementById('m-miss').textContent = '0';
+}
+
+function startHardwareGame() {
+  try { _ws.send(JSON.stringify({ type: 'start_game' })); } catch(e) { setStatus('Send error — is the bridge still running?'); return; }
+  running = true;
+  _hwRoundsCfg = 10; // hardcoded in firmware
+  updateStartBtn();
+  setStatus('Start sent — waiting for first activation…');
+  updateHwProgress(0, 10);
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById('go-btn');
+  if (!btn) return;
+  if (!hwConnected) {
+    btn.textContent = 'Connect bridge first';
+    btn.classList.remove('live');
+    btn.disabled = true;
+    return;
+  }
+  if (!_tilesReady) {
+    btn.textContent = 'Waiting for tiles to bind…';
+    btn.classList.remove('live');
+    btn.disabled = true;
+    return;
+  }
+  btn.disabled = false;
+  if (running) {
+    btn.textContent = '■  Stop Game';
+    btn.classList.add('live');
+  } else {
+    btn.textContent = '▶  Start Game';
+    btn.classList.remove('live');
+  }
+}
+
+/* ══════ DATA DISPLAY ══════ */
+function addPoint(round, ti, ms) {
+  if (!rtChart) return;
+  // Use the actual activation number as the x-axis label
+  rtChart.data.labels.push('A' + round);
+  // dataset 0 = Coordinator (ti=0), dataset 1 = Tile 1 (ti=1), dataset 2 = Tile 2 (ti=2)
+  rtChart.data.datasets.forEach((d, i) => d.data.push(i === ti ? ms : null));
+  rtChart.update();
+}
+function addScore(rk) {
+  if (!scChart) return;
+  const m = {fast:0, ok:1, slow:2, miss:3};
+  scChart.data.datasets[0].data[m[rk]]++;
+  scChart.update();
+}
+function refreshStats() {
+  const ts = sessionLog.filter(e => e.ms).map(e => e.ms);
+  const mc = sessionLog.filter(e => !e.ms).length;
+  document.getElementById('m-rounds').textContent = sessionLog.length;
+  document.getElementById('m-avg').textContent  = ts.length ? Math.round(ts.reduce((a,b)=>a+b,0)/ts.length) : '—';
+  document.getElementById('m-best').textContent = ts.length ? Math.min(...ts) : '—';
+  document.getElementById('m-miss').textContent = mc;
+}
+function appendRow(e) {
+  const tbody = document.getElementById('log-body');
+  if (sessionLog.length === 1) tbody.innerHTML = '';
+  const tr = document.createElement('tr');
+  const pressureDisplay = e.pressure != null ? e.pressure.toFixed(2) : '—';
+  const msDisplay = e.ms != null ? e.ms : '—';
+  tr.innerHTML = `
+    <td class="td-mono">${e.round}</td>
+    <td style="font-weight:600;color:${TCLR[e.ti]}">${e.tile}</td>
+    <td style="color:var(--text2);text-transform:capitalize;font-size:.73rem">${e.side}</td>
+    <td style="font-family:var(--mono);font-size:.73rem;color:var(--text2)">${pressureDisplay}</td>
+    <td style="font-family:var(--mono);font-size:.73rem">${msDisplay}</td>
+    <td><span class="tag ${e.rk}">${e.rk}</span></td>
+    <td class="td-mono">${e.ts}</td>`;
+  tbody.prepend(tr);
+}
+function clearLog() {
+  sessionLog = [];
+  document.getElementById('log-body').innerHTML = '<tr><td colspan="7" style="color:var(--text3);text-align:center;padding:2rem 0;">Log cleared.</td></tr>';
+  ['m-rounds','m-avg','m-best'].forEach(id => document.getElementById(id).textContent = '—');
+  document.getElementById('m-rounds').textContent = '0';
+  document.getElementById('m-miss').textContent = '0';
+  if (rtChart) { rtChart.data.labels=[]; rtChart.data.datasets.forEach(d=>d.data=[]); rtChart.update(); }
+  if (scChart) { scChart.data.datasets[0].data=[0,0,0,0]; scChart.update(); }
+}
+
+function highlightActiveTile(ti) {
+  // ti: 0 = coordinator, 1 = tile 1
+  const ids = ['coord', 't1', 't2'];
+  ids.forEach((id, i) => {
+    const card = document.getElementById('dev-' + id);
+    if (!card) return;
+    if (i === ti) {
+      card.style.background = 'rgba(61,142,240,0.10)';
+      card.style.borderColor = 'rgba(61,142,240,0.4)';
+    } else {
+      card.style.background = '';
+      card.style.borderColor = '';
+    }
+  });
+}
+function clearTileHighlight() {
+  ['coord','t1','t2'].forEach(id => {
+    const card = document.getElementById('dev-' + id);
+    if (card) { card.style.background = ''; card.style.borderColor = ''; }
+  });
+}
+
+function setStatus(m) { const el = document.getElementById('status-msg'); if (el) el.textContent = m; }
+
+function flash(c) {
+  const el = document.getElementById('fl');
+  if (!el) return;
+  el.className = `flash ${c} show`;
+  setTimeout(() => el.classList.remove('show'), 100);
+}
+
+function setConnected(yes, port) {
+  hwConnected = !!yes;
+  const dot = document.getElementById('conn-dot');
+  const text = document.getElementById('conn-text');
+  const sdot = document.getElementById('status-dot');
+  const hwDot = document.getElementById('hw-dot');
+  const hwTxt = document.getElementById('hw-status-text');
+  const hwPort = document.getElementById('hw-port-label');
+  const encEl = document.getElementById('enc-status');
+  if (dot)  dot.className  = 'conn-dot ' + (yes ? 'live' : 'dead');
+  if (sdot) sdot.className = 'conn-dot ' + (yes ? 'live' : 'dead');
+  if (text) text.textContent = yes ? 'Coordinator online' : 'Not connected';
+  if (encEl) encEl.style.display = yes ? 'inline' : 'none';
+  if (hwDot)  hwDot.className  = 'conn-dot ' + (yes ? 'live' : 'dead');
+  if (hwTxt)  { hwTxt.textContent = yes ? 'Coordinator online' : 'No hardware'; hwTxt.style.color = yes ? 'rgba(31,201,122,0.85)' : 'var(--text3)'; }
+  if (hwPort && port) hwPort.textContent = port;
+  updateStartBtn();
+}
+
+function deviceOnline(idx, addr) {
+  const ids = ['coord','t1','t2']; const id = ids[idx]; if (!id) return;
+  document.getElementById('ds-'+id).className = 'device-stripe online';
+  const ch = document.getElementById('chip-'+id);
+  ch.className = 'chip online'; ch.textContent = 'Online';
+  if (addr) document.getElementById('addr-'+id).textContent = addr;
+}
+
+let _hwRounds = 0, _hwRoundsCfg = 10;
+function updateHwProgress(done, total) {
+  const wrap = document.getElementById('live-progress-wrap');
+  const lbl  = document.getElementById('lp-label');
+  const fill = document.getElementById('lp-fill');
+  if (!wrap) return;
+  if (total > 0) {
+    wrap.style.display = 'flex';
+    lbl.textContent = `Round ${done} / ${total}`;
+    fill.style.width = Math.round(done / total * 100) + '%';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+/* ══════ SERIAL MONITOR ══════ */
+const _serialLines = [];
+function appendSerialLine(line) {
+  _serialLines.push(line);
+  if (_serialLines.length > 100) _serialLines.shift();
+  const el = document.getElementById('serial-body');
+  if (el) { el.textContent = _serialLines.join('\n'); el.scrollTop = el.scrollHeight; }
+}
+function toggleSerial() {
+  const w = document.getElementById('serial-monitor-wrap');
+  if (w) w.style.display = w.style.display === 'none' ? 'block' : 'none';
+}
+
+/* ══════ WEBSOCKET / BRIDGE ══════ */
+let _ws = null;
+let _wsReconnectTimer = null;
+let _wsReconnectDelay = 2000;
+const _deviceMap = {};
+let _nextSlot = 1;
+
+function registerDevice(addr) {
+  if (_deviceMap[addr] !== undefined) return _deviceMap[addr];
+  if (_nextSlot <= 2) _deviceMap[addr] = _nextSlot++;
+  return _deviceMap[addr] || 1;
+}
+
+function wsSend(obj) {
+  if (_ws && _ws.readyState === 1) { try { _ws.send(JSON.stringify(obj)); } catch(e) {} }
+}
+
+function wsConnect() {
+  const AUTH_TOKEN = 'rcv-token-change-me-2025';
+  try { _ws = new WebSocket(`wss://localhost:8443/?token=${AUTH_TOKEN}`); } catch(e) { scheduleWsReconnect(); return; }
+
+  _ws.onopen = () => {
+    _wsReconnectDelay = 2000;
+    setStatus('Bridge connected — waiting for serial port…');
+    document.getElementById('enc-status').style.display = 'inline';
+    wsSend({ type: 'ping' });
+  };
+
+  _ws.onclose = () => {
+    hwConnected = false;
+    _tilesReady = false;
+    setConnected(false);
+    setStatus('Bridge offline — run: <port>');
+    document.getElementById('enc-status').style.display = 'none';
+    updateStartBtn();
+    scheduleWsReconnect();
+  };
+
+  _ws.onerror = () => {};
+
+  _ws.onmessage = evt => {
+    let msg;
+    try { msg = JSON.parse(evt.data); } catch { return; }
+
+    switch (msg.type) {
+      case 'pong': break;
+
+      case 'serial_connected':
+        hwConnected = true;
+        setConnected(true, msg.port || '');
+        deviceOnline(0, msg.port || 'USB Serial');
+        setStatus('Coordinator connected via ' + (msg.port || 'serial'));
+        updateStartBtn();
+        break;
+
+      case 'device_found': {
+        const slot = msg.slot || registerDevice(msg.addr);
+        // slot 1 → Tile 1 (index 1 in deviceOnline)
+        // Use the friendly addr directly if it looks like our synthetic label,
+        // otherwise show addr + endpoint
+        const isSynthetic = msg.addr && msg.addr.startsWith('Tile ');
+        const label = isSynthetic
+          ? msg.addr
+          : (msg.addr + ' · EP ' + (msg.endpoint || 10));
+        deviceOnline(slot, label);
+        _tilesReady = true;
+        updateStartBtn();
+        setStatus('Tile bound: ' + msg.addr + ' (slot ' + slot + ')');
+        break;
+      }
+
+      case 'config_echo':
+        // No longer used with new firmware — swallow silently
+        break;
+
+      case 'round_start':
+        _hwRounds = msg.round;
+        if (msg.total) _hwRoundsCfg = msg.total;
+        updateHwProgress(msg.round, _hwRoundsCfg);
+        setStatus('Activation ' + msg.round + ' / ' + _hwRoundsCfg + (msg.side ? ' — ' + msg.side.toUpperCase() + ' side' : ''));
+        // Highlight the active tile card
+        highlightActiveTile(msg.side === 'left' ? 0 : 1);
+        if (mode === 'simon') renderSeq(msg.round - 1);
+        running = true;
+        updateStartBtn();
+        break;
+
+      case 'round_result': {
+        const ms  = msg.ms;
+        const rk  = msg.result || (ms === null ? 'miss' : ms < 400 ? 'fast' : ms < 1500 ? 'ok' : 'slow');
+        // side: 'left' = coordinator (tileIdx 0), 'right' = child tile (tileIdx 1)
+        const ti       = (msg.side === 'left' || msg.tileIdx === 0) ? 0 : 1;
+        const tileName = ti === 0 ? 'Coordinator' : 'Tile 1';
+        const side     = msg.side ? msg.side.charAt(0).toUpperCase() + msg.side.slice(1) : '—';
+        // pressure: real value for coordinator (left), null for child tile (right — not wired)
+        const pressure = (msg.pressure != null) ? msg.pressure : null;
+
+        const entry = {
+          round: msg.round,
+          tile:  tileName,
+          side,
+          pressure,
+          ti, ms, rk,
+          ts: new Date().toLocaleTimeString('en-CA', { hour12: false }),
+        };
+
+        sessionLog.push(entry);
+        appendRow(entry);
+        addPoint(msg.round, ti, ms);
+        addScore(rk);
+        refreshStats();
+        clearTileHighlight();
+        flash(ms != null ? 'g' : 'r');
+        if (msg.total) _hwRoundsCfg = msg.total;
+        updateHwProgress(msg.round, _hwRoundsCfg);
+        break;
+      }
+
+      case 'session_complete': {
+        const mc = sessionLog.filter(e => !e.ms).length;
+        const avgStr = msg.avg_ms ? ' · avg ' + msg.avg_ms + ' ms' : '';
+        setStatus('Session complete — ' + (msg.rounds || sessionLog.length) + ' rounds, ' + mc + ' missed' + avgStr);
+        running = false;
+        updateHwProgress(0, 0);
+        updateStartBtn();
+        break;
+      }
+
+      case 'error':
+        setStatus('Error: ' + (msg.msg || 'unknown'));
+        break;
+
+      case 'status':
+        if (msg.msg) setStatus(msg.msg);
+        break;
+
+      case 'raw':
+        if (msg.line) appendSerialLine(msg.line);
+        break;
+    }
+  };
+}
+
+function scheduleWsReconnect() {
+  clearTimeout(_wsReconnectTimer);
+  _wsReconnectTimer = setTimeout(() => {
+    _wsReconnectDelay = Math.min(_wsReconnectDelay * 1.5, 15000);
+    wsConnect();
+  }, _wsReconnectDelay);
+}
+
+/* ══════ INIT DASHBOARD ══════ */
+function initDashboard() {
+  if (_dashInited) return;
+  _dashInited = true;
+
+  SID = 'SES-' + Math.random().toString(36).slice(2,7).toUpperCase();
+  const sidEl = document.getElementById('session-id');
+  if (sidEl) sidEl.textContent = SID;
+
+  setInterval(() => {
+    const el = document.getElementById('clock');
+    if (el) el.textContent = new Date().toLocaleTimeString('en-CA', { hour12: false });
+  }, 1000);
+
+  // User display
+  try {
+    const user = JSON.parse(sessionStorage.getItem('rcv_user') || '{}');
+    if (user.name) {
+      const navUser = document.getElementById('nav-user');
+      if (navUser) navUser.style.display = 'flex';
+      const navUserName = document.getElementById('nav-user-name');
+      if (navUserName) navUserName.textContent = user.name.split(' ')[0];
+    }
+  } catch {}
+
+  // Charts
+  const rtCtx = document.getElementById('rtChart');
+  if (rtCtx) {
+    rtChart = new Chart(rtCtx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          { label:'Coord',  data:[], borderColor:'#435a79', backgroundColor:'transparent', tension:.4, pointRadius:3, borderDash:[4,3], borderWidth:1.5, spanGaps:true },
+          { label:'Tile 1', data:[], borderColor:'#5aa3f5', backgroundColor:'rgba(90,163,245,.07)', tension:.4, pointRadius:4, borderWidth:2.5, spanGaps:true, fill:true },
+          { label:'Tile 2', data:[], borderColor:'#7dbcff', backgroundColor:'transparent', tension:.4, pointRadius:3, borderDash:[3,3], borderWidth:2, spanGaps:true },
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false } },
+        scales:{
+          x:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#435a79', font:{ family:'Plus Jakarta Sans', size:10 } } },
+          y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#435a79', font:{ family:'Plus Jakarta Sans', size:10 }, callback:v=>v+'ms' }, min:0 }
+        }
+      }
+    });
+  }
+
+  const scCtx = document.getElementById('scChart');
+  if (scCtx) {
+    scChart = new Chart(scCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Fast','OK','Slow','Miss'],
+        datasets: [{ data:[0,0,0,0], backgroundColor:['#1fc97a','#5aa3f5','#f09040','#f05050'], borderWidth:0, borderRadius:4 }]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false } },
+        scales:{
+          x:{ grid:{ display:false }, ticks:{ color:'#435a79', font:{ family:'Plus Jakarta Sans', size:10 } } },
+          y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#435a79', font:{ family:'Plus Jakarta Sans', size:10 }, stepSize:1 }, min:0 }
+        }
+      }
+    });
+  }
+
+  generateSimon();
+  wsConnect();
+  updateStartBtn();
+}
+
+/* ══════ AUTH PAGE TILE DEMO ANIMATION ══════ */
+(function() {
+  function startTileDemo() {
+    const grid = document.getElementById('auth-tile-grid');
+    if (!grid) return;
+    const tiles = Array.from(grid.querySelectorAll('.tile-sq'));
+    let litIdx = -1;
+    function step() {
+      if (litIdx >= 0 && tiles[litIdx]) {
+        tiles[litIdx].className = 'tile-sq hit';
+        setTimeout(() => { if (tiles[litIdx]) tiles[litIdx].className = 'tile-sq'; }, 350);
+      }
+      litIdx = Math.floor(Math.random() * tiles.length);
+      if (tiles[litIdx]) tiles[litIdx].className = 'tile-sq lit';
+    }
+    setInterval(step, 1600);
+    setTimeout(step, 400);
+  }
+  document.addEventListener('DOMContentLoaded', startTileDemo);
+  if (document.readyState !== 'loading') startTileDemo();
+})();
+</script>
+</body>
+</html>
