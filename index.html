@@ -56,7 +56,101 @@ h1, h2, h3, h4,
 ══════════════════════════════════ */
 .page { display: none !important; }
 .page.active { display: flex !important; flex-direction: column; min-height: 100vh; }
-#auth-page.active { display:none !important; }
+#auth-page.active { flex-direction: row; }
+
+/* ══════════════════════════════════
+   LANDING PAGE
+══════════════════════════════════ */
+#landing-page { background: var(--bg); overflow-y: auto; flex-direction: column; }
+.land-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13,27,46,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  flex-shrink: 0;
+}
+.land-nav-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.land-nav-logo-icon { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 22px; height: 22px; }
+.land-nav-logo-icon span { border-radius: 3px; animation: tile-pulse 2.8s ease-in-out infinite; }
+.land-nav-logo-icon span:nth-child(1) { background: var(--blue3); }
+.land-nav-logo-icon span:nth-child(2) { background: var(--blue2); animation-delay:.4s; }
+.land-nav-logo-icon span:nth-child(3) { background: var(--blue2); animation-delay:.8s; }
+.land-nav-logo-icon span:nth-child(4) { background: var(--blue3); animation-delay:1.2s; }
+.land-nav-name { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700; color: var(--white); }
+.land-nav-links { display: flex; align-items: center; gap: 4px; }
+.land-nav-link { background: none; border: none; color: var(--text2); font-size: 0.82rem; font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer; padding: 6px 14px; border-radius: 99px; transition: background .14s, color .14s; }
+.land-nav-link:hover { background: rgba(255,255,255,0.07); color: var(--white); }
+.land-nav-cta { display: flex; align-items: center; gap: 8px; }
+.land-btn-outline { background: transparent; border: 1px solid var(--line); border-radius: 7px; color: var(--text); font-size: 0.8rem; font-family: 'Plus Jakarta Sans', sans-serif; padding: 7px 16px; cursor: pointer; transition: background .14s, border-color .14s; }
+.land-btn-outline:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.2); }
+.land-btn-solid { background: var(--blue); border: none; border-radius: 7px; color: #fff; font-size: 0.8rem; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; padding: 7px 18px; cursor: pointer; transition: background .14s; }
+.land-btn-solid:hover { background: var(--blue2); }
+.land-hero {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  text-align: center;
+  padding: 6rem 2rem 5rem;
+  position: relative; overflow: hidden;
+}
+.land-hero::before {
+  content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+  width: 900px; height: 600px;
+  background: radial-gradient(ellipse, rgba(61,142,240,0.09) 0%, transparent 65%);
+  pointer-events: none;
+}
+.land-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(61,142,240,0.08); border: 1px solid rgba(61,142,240,0.2);
+  border-radius: 99px; padding: 5px 14px;
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--blue2); margin-bottom: 1.75rem; position: relative; z-index: 1;
+}
+.land-eyebrow-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+.land-h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.6rem, 6vw, 4.2rem); font-weight: 800;
+  color: var(--white); line-height: 1.08; letter-spacing: -0.04em;
+  margin-bottom: 1.5rem; max-width: 780px; position: relative; z-index: 1;
+}
+.land-h1 em { color: var(--blue3); font-style: normal; }
+.land-hero-sub {
+  font-size: 1rem; color: var(--text2); line-height: 1.75;
+  max-width: 520px; margin-bottom: 2.75rem; position: relative; z-index: 1;
+}
+.land-hero-actions { display: flex; align-items: center; gap: 12px; margin-bottom: 4rem; position: relative; z-index: 1; }
+.land-cta-primary {
+  background: var(--blue); border: none; border-radius: 10px; color: #fff;
+  font-size: 0.92rem; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif;
+  padding: 13px 28px; cursor: pointer; transition: background .14s, transform .1s;
+  box-shadow: 0 8px 32px rgba(61,142,240,0.25);
+}
+.land-cta-primary:hover { background: var(--blue2); transform: translateY(-1px); }
+.land-cta-secondary {
+  background: transparent; border: 1px solid var(--line); border-radius: 10px;
+  color: var(--text); font-size: 0.92rem; font-family: 'Plus Jakarta Sans', sans-serif;
+  padding: 13px 28px; cursor: pointer; transition: background .14s, border-color .14s;
+}
+.land-cta-secondary:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.18); }
+.land-tile-demo {
+  display: grid; grid-template-columns: repeat(4, 44px); grid-template-rows: repeat(3, 44px);
+  gap: 7px; position: relative; z-index: 1; opacity: 0.85;
+}
+.land-tile { border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); transition: background 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.land-tile.lit { background: rgba(61,142,240,0.35); border-color: rgba(61,142,240,0.6); box-shadow: 0 0 16px rgba(61,142,240,0.3); }
+.land-tile.hit { background: rgba(31,201,122,0.3); border-color: rgba(31,201,122,0.55); box-shadow: 0 0 14px rgba(31,201,122,0.25); }
+.land-footer {
+  border-top: 1px solid var(--line); padding: 1.5rem 2.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg2); flex-shrink: 0;
+}
+.land-footer-copy { font-size: 0.67rem; color: var(--text3); }
+.land-footer-links { display: flex; gap: 16px; }
+.land-footer-link { font-size: 0.67rem; color: var(--text3); background: none; border: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; transition: color .12s; }
+.land-footer-link:hover { color: var(--text); }
 
 /* ══════════════════════════════════
    SCROLLBAR
@@ -349,7 +443,7 @@ h1, h2, h3, h4,
 /* ══════════════════════════════════
    DASHBOARD
 ══════════════════════════════════ */
-#dashboard-page { display:flex !important;
+#dashboard-page {
   background: var(--bg);
 }
 
@@ -726,7 +820,7 @@ tbody td { padding:8px 14px; color:var(--text); }
 
 <!-- File warning -->
 <div id="file-warning">
-  Open this file via the bridge: <code></code> → <a href="https://localhost:8443/">https://localhost:8443/</a>
+  Open this file via the bridge: <code>node bridge.js --port COM5</code> → <a href="https://localhost:8443/">https://localhost:8443/</a>
 </div>
 <script>
   if (!window.isSecureContext) document.getElementById('file-warning').style.display = 'block';
@@ -735,7 +829,56 @@ tbody td { padding:8px 14px; color:var(--text); }
 <!-- ══════════════════════════════════
      AUTH PAGE
 ══════════════════════════════════ -->
-<div class="page active" id="auth-page">
+<!-- ══════════════════════════════════
+     LANDING PAGE
+══════════════════════════════════ -->
+<div class="page active" id="landing-page">
+<nav class="land-nav">
+  <div class="land-nav-logo" onclick="showPage('landing')">
+    <div class="land-nav-logo-icon"><span></span><span></span><span></span><span></span></div>
+    <span class="land-nav-name">ReclaiMove</span>
+  </div>
+  <div class="land-nav-links">
+    <button class="land-nav-link" onclick="showPage('who')">Who We Are</button>
+  </div>
+  <div class="land-nav-cta">
+    <button class="land-btn-outline" onclick="showPage('auth'); switchTab('login')">Sign In</button>
+    <button class="land-btn-solid" onclick="showPage('auth'); switchTab('signup')">Get Started</button>
+  </div>
+</nav>
+<section class="land-hero">
+  <div class="land-eyebrow"><span class="land-eyebrow-dot"></span>Rehabilitation Technology</div>
+  <h1 class="land-h1">Built for<br>better <em>recovery</em></h1>
+  <p class="land-hero-sub">ReclaiMove runs structured, measurable reaction and attention training sessions for individuals with hemispatial neglect, providing real results you can act on.</p>
+  <div class="land-hero-actions">
+
+<div class="contact-card">
+    <h3>Get in touch</h3>
+    <p>Questions about ReclaiMove, integrating it into your clinical workflow, or research collaboration?</p>
+    <div class="contact-email">kandes2@mcmaster.ca</div>
+  </div>
+
+    <button class="land-cta-primary" onclick="showPage('auth'); switchTab('signup')">Get started →</button>
+  </div>
+  <div class="land-tile-demo" id="land-tile-grid">
+    <div class="land-tile"></div><div class="land-tile"></div><div class="land-tile"></div><div class="land-tile"></div>
+    <div class="land-tile"></div><div class="land-tile"></div><div class="land-tile"></div><div class="land-tile"></div>
+    <div class="land-tile"></div><div class="land-tile"></div><div class="land-tile"></div><div class="land-tile"></div>
+  </div>
+</section>
+<footer class="land-footer">
+  <span class="land-footer-copy">© 2025 ReclaiMove. All rights reserved.</span>
+  <div class="land-footer-links">
+    <button class="land-footer-link" onclick="showPage('who')">Who We Are</button>
+    <button class="land-footer-link" onclick="showPage('auth'); switchTab('login')">Sign In</button>
+  </div>
+</footer>
+</div>
+
+<!-- ══════════════════════════════════
+     AUTH PAGE
+══════════════════════════════════ -->
+<div class="page" id="auth-page">
 
 <div class="auth-left">
   <div class="auth-brand">
@@ -891,7 +1034,6 @@ tbody td { padding:8px 14px; color:var(--text); }
       <div class="conn-dot dead" id="conn-dot"></div>
       <span id="conn-text">Not connected</span>
     </div>
-    <button class="nav-btn" onclick="showPage('hiw')">How It Works</button>
     <button class="nav-btn" onclick="showPage('who')">Who We Are</button>
     <button class="nav-btn" onclick="lockDashboard()">Sign Out</button>
     <div class="nav-clock" id="clock">00:00:00</div>
@@ -956,7 +1098,7 @@ tbody td { padding:8px 14px; color:var(--text); }
       <div class="s-section-label">Bridge</div>
       <div class="bridge-block">
         <div class="bridge-info">
-          Run <code></code> (or your port), then plug in the coordinator.
+          Run <code>node bridge.js --port COM5</code> (or your port), then plug in the coordinator.
         </div>
         <div class="bridge-status-row">
           <div class="conn-dot dead" id="hw-dot"></div>
@@ -1087,7 +1229,6 @@ tbody td { padding:8px 14px; color:var(--text); }
   <div style="display:flex;align-items:center;gap:8px;">
     <div class="info-nav-links">
       <button class="inav-btn" onclick="showPage('dashboard')">Dashboard</button>
-      <button class="inav-btn active" onclick="showPage('hiw')">How It Works</button>
       <button class="inav-btn" onclick="showPage('who')">Who We Are</button>
     </div>
     <button class="inav-lock" onclick="lockDashboard()">Sign Out</button>
@@ -1118,7 +1259,7 @@ tbody td { padding:8px 14px; color:var(--text); }
         <div class="step-num">2</div>
         <div class="step-body">
           <h4>Start the bridge program</h4>
-          <p>Open a terminal and run <code></code> (or your serial port). First-time setup: run <code></code> to generate a TLS certificate, then open <code>https://localhost:8443/</code> in your browser.</p>
+          <p>Open a terminal and run <code>node bridge.js --port COM5</code> (or your serial port). First-time setup: run <code>node bridge.js --setup</code> to generate a TLS certificate, then open <code>https://localhost:8443/</code> in your browser.</p>
         </div>
       </div>
       <div class="step-card">
@@ -1275,7 +1416,6 @@ tbody td { padding:8px 14px; color:var(--text); }
   <div style="display:flex;align-items:center;gap:8px;">
     <div class="info-nav-links">
       <button class="inav-btn" onclick="showPage('dashboard')">Dashboard</button>
-      <button class="inav-btn" onclick="showPage('hiw')">How It Works</button>
       <button class="inav-btn active" onclick="showPage('who')">Who We Are</button>
     </div>
     <button class="inav-lock" onclick="lockDashboard()">Sign Out</button>
@@ -1291,7 +1431,7 @@ tbody td { padding:8px 14px; color:var(--text); }
 <div class="info-content">
   <div class="mission-box">
     <h2>Our Mission</h2>
-    <p>ReclaiMove exists because rehabilitation deserves better tools. We set out to build something clinicians could actually use — precise, straightforward, and focused entirely on patient outcomes.</p>
+    <p>ReclaiMove exists because rehabilitation deserves better tools. We set out to build something straightforward, precise, and engaging to aid in neglect rehabilitation. </p>
   </div>
 
   <div class="info-section">
@@ -1299,75 +1439,30 @@ tbody td { padding:8px 14px; color:var(--text); }
     <div class="team-grid">
       <div class="team-card">
         <div class="team-avatar" style="background:rgba(61,142,240,0.12);color:var(--blue2);">EE</div>
-        <div class="team-name">Embedded Engineering</div>
-        <div class="team-role">Hardware firmware, wireless communication, real-time timing</div>
+        <div class="team-name">Swetha Kandeepan</div>
+        <div class="team-role">kandes2@mcmaster.ca</div>
       </div>
       <div class="team-card">
         <div class="team-avatar" style="background:rgba(31,201,122,0.12);color:var(--green);">CL</div>
-        <div class="team-name">Clinical Lead</div>
-        <div class="team-role">Occupational therapy, neglect rehabilitation, session design</div>
+        <div class="team-name">Owen Choy</div>
+        <div class="team-role">choyo@mcmaster.ca</div>
       </div>
       <div class="team-card">
         <div class="team-avatar" style="background:rgba(34,212,196,0.12);color:var(--cyan);">UX</div>
-        <div class="team-name">Design & Software</div>
-        <div class="team-role">Dashboard, bridge software, data export, user experience</div>
+        <div class="team-name">Kobe Li</div>
+        <div class="team-role">li3683@mcmaster.ca</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(31,201,122,0.12);color:var(--green);">CL</div>
+        <div class="team-name">Kudrat Ghotra</div>
+        <div class="team-role">ghotrk1@mcmaster.ca</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(31,201,122,0.12);color:var(--green);">CL</div>
+        <div class="team-name">Nardin Alshafei</div>
+        <div class="team-role">alshafen@mcmaster.ca</div>
       </div>
     </div>
-  </div>
-
-  <div class="info-divider"></div>
-
-  <div class="info-section">
-    <div class="info-section-title">Conditions we address</div>
-    <div class="condition-box">
-      <div class="condition-icon">🧠</div>
-      <div class="condition-body">
-        <h4>Hemispatial Neglect</h4>
-        <p>After a stroke affecting the right hemisphere, many patients fail to attend to stimuli on their left side. ReclaiMove's asymmetric tile placement with left-bias activation directly targets this deficit through repetitive spatial scanning practice.</p>
-      </div>
-    </div>
-    <div class="condition-box">
-      <div class="condition-icon">🫱</div>
-      <div class="condition-body">
-        <h4>Upper Limb Motor Rehabilitation</h4>
-        <p>Pressing a physical tile provides the haptic feedback and active movement that screen-based systems cannot replicate. The reaching motion required to access laterally-placed tiles promotes shoulder and arm activation.</p>
-      </div>
-    </div>
-    <div class="condition-box">
-      <div class="condition-icon">⚡</div>
-      <div class="condition-body">
-        <h4>Reaction Time & Attention</h4>
-        <p>The timed nature of each round creates an attentional demand that drives neuroplastic adaptation. Millisecond-accurate hardware measurement (not software simulation) is essential for tracking real progress over sessions.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="info-divider"></div>
-
-  <div class="info-section">
-    <div class="info-section-title">Evidence base</div>
-    <div class="faq-list">
-      <div class="pub-box">
-        <p>Spatial attention training using lateralized cuing and active reaching has demonstrated statistically significant improvements in standard neglect assessments after structured sessions.</p>
-        <cite>Luauté et al., Neuroscience & Biobehavioral Reviews, 2006</cite>
-      </div>
-      <div class="pub-box">
-        <p>Repetitive task-oriented reaching to ipsilesional and contralesional targets drives cortical reorganisation in post-stroke upper limb rehabilitation.</p>
-        <cite>Woldag & Hummelsheim, Journal of Neurology, 2002</cite>
-      </div>
-      <div class="pub-box">
-        <p>Gamification of rehabilitation tasks increases patient engagement and adherence when measurable feedback is provided in real time.</p>
-        <cite>Burke et al., Proceedings of ACM CHI, 2009</cite>
-      </div>
-    </div>
-  </div>
-
-  <div class="info-divider"></div>
-
-  <div class="contact-card">
-    <h3>Get in touch</h3>
-    <p>Questions about ReclaiMove, integrating it into your clinical workflow, or research collaboration?</p>
-    <div class="contact-email">reclaimove@gmail.com</div>
   </div>
 </div>
 </div>
@@ -1381,6 +1476,11 @@ tbody td { padding:8px 14px; color:var(--text); }
 
 /* ══════ PAGE ROUTER ══════ */
 function showPage(id) {
+  if (id === 'dashboard' && sessionStorage.getItem('rcv_auth') !== 'authenticated') {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('auth-page').classList.add('active');
+    return;
+  }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const pg = document.getElementById(id + '-page');
   if (pg) pg.classList.add('active');
@@ -1533,14 +1633,14 @@ function showForgot(e) {
 function lockDashboard() {
   sessionStorage.removeItem('rcv_auth');
   sessionStorage.removeItem('rcv_user');
-  showPage('auth');
+  showPage('landing');
 }
 
 /* ══════ ON LOAD ══════ */
 if (sessionStorage.getItem('rcv_auth') === 'authenticated') {
   showPage('dashboard');
 } else {
-  showPage('auth');
+  showPage('landing');
 }
 
 /* ══════ CRYPTO EXPORT ══════ */
@@ -1874,7 +1974,7 @@ function wsConnect() {
     hwConnected = false;
     _tilesReady = false;
     setConnected(false);
-    setStatus('Bridge offline — run: <port>');
+    setStatus('Bridge offline — run: node bridge.js --port <port>');
     document.getElementById('enc-status').style.display = 'none';
     updateStartBtn();
     scheduleWsReconnect();
@@ -2070,19 +2170,35 @@ function initDashboard() {
 (function() {
   function startTileDemo() {
     const grid = document.getElementById('auth-tile-grid');
-    if (!grid) return;
-    const tiles = Array.from(grid.querySelectorAll('.tile-sq'));
-    let litIdx = -1;
-    function step() {
-      if (litIdx >= 0 && tiles[litIdx]) {
-        tiles[litIdx].className = 'tile-sq hit';
-        setTimeout(() => { if (tiles[litIdx]) tiles[litIdx].className = 'tile-sq'; }, 350);
+    if (grid) {
+      const tiles = Array.from(grid.querySelectorAll('.tile-sq'));
+      let litIdx = -1;
+      function step() {
+        if (litIdx >= 0 && tiles[litIdx]) {
+          tiles[litIdx].className = 'tile-sq hit';
+          setTimeout(() => { if (tiles[litIdx]) tiles[litIdx].className = 'tile-sq'; }, 350);
+        }
+        litIdx = Math.floor(Math.random() * tiles.length);
+        if (tiles[litIdx]) tiles[litIdx].className = 'tile-sq lit';
       }
-      litIdx = Math.floor(Math.random() * tiles.length);
-      if (tiles[litIdx]) tiles[litIdx].className = 'tile-sq lit';
+      setInterval(step, 1600);
+      setTimeout(step, 400);
     }
-    setInterval(step, 1600);
-    setTimeout(step, 400);
+    const landGrid = document.getElementById('land-tile-grid');
+    if (landGrid) {
+      const landTiles = Array.from(landGrid.querySelectorAll('.land-tile'));
+      let landLit = -1;
+      function landStep() {
+        if (landLit >= 0 && landTiles[landLit]) {
+          landTiles[landLit].className = 'land-tile hit';
+          setTimeout(() => { if (landTiles[landLit]) landTiles[landLit].className = 'land-tile'; }, 420);
+        }
+        landLit = Math.floor(Math.random() * landTiles.length);
+        if (landTiles[landLit]) landTiles[landLit].className = 'land-tile lit';
+      }
+      setInterval(landStep, 1400);
+      setTimeout(landStep, 300);
+    }
   }
   document.addEventListener('DOMContentLoaded', startTileDemo);
   if (document.readyState !== 'loading') startTileDemo();
